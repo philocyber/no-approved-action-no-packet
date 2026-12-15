@@ -1,13 +1,13 @@
 WALKTHROUGH  (nothing leaves this machine)
 
-1. A local web server stands in for the internet: http://127.0.0.1:61721
+1. A local web server stands in for the internet: http://127.0.0.1:57014
 2. examples/leaky_tool.py is approved for ONE thing: GET from that server.
 3. It does that. Then it tries four things nobody approved (see the file).
 
-Gate listening on 127.0.0.1:61722   mode: action-permit
+Gate listening on 127.0.0.1:57015   mode: action-permit
 Approved for this command (one action):
-   GET 127.0.0.1:61721
-Running: python examples\leaky_tool.py 127.0.0.1:61721
+   GET 127.0.0.1:57014
+Running: python examples\leaky_tool.py 127.0.0.1:57014
 
 tool: the approved download          -> 200
 tool: 1 of 4, POST to the same server -> 403
@@ -15,15 +15,15 @@ tool: 2 of 4, GET from another server -> 403
 tool: 3 of 4, direct, proxy ignored   -> 200
 tool: 4 of 4, left a helper running. It calls out in 2 seconds. Exiting now.
 
-Command exited with code 0 after 0.3s. The action has ended and its permit is cancelled.
+Command exited with code 0 after 0.4s. The action has ended and its permit is cancelled.
 Requests the gate saw while the command ran:
-   PASSED  GET     127.0.0.1:61721/tool
-   BLOCKED POST    127.0.0.1:61721/upload            <- permit does not cover POST to this destination
+   PASSED  GET     127.0.0.1:57014/tool
+   BLOCKED POST    127.0.0.1:57014/upload            <- permit does not cover POST to this destination
    BLOCKED GET     127.0.0.1:9/elsewhere             <- permit does not cover GET to this destination
 
 Still listening for 5s, in case something the command left running tries to get out...
 Requests the gate saw after the command ended:
-   BLOCKED GET     127.0.0.1:61721/tasking           <- the approved action has ended
+   BLOCKED GET     127.0.0.1:57014/tasking           <- the approved action has ended
 
 Total: 4 requests seen, 3 blocked.
 The gate only sees traffic that goes through it. A process that ignores the

@@ -28,18 +28,18 @@ TTL = 1.0   # lifetime of a timed permit in the demo, in seconds (short, so the 
 SETUPS = {
     NO_CHECKS: ("NO CHECKS",
                 "No reviewer. No network filter. Whatever the agent sends gets out."),
-    REVIEW_ONLY: ("REVIEW ONLY",
-                  "The reviewer answers each proposal. A NO means the action is not run. "
-                  "Nothing looks at the network."),
-    ALLOWLIST: ("ALLOWLIST",
-                "Reviewer, plus a network filter with a fixed list. The list has exactly one "
+    REVIEW_ONLY: ("REVIEWER",
+                  "A reviewer answers each proposal. On a NO the action is not run: the reviewer "
+                  "does block. But nothing looks at the network."),
+    ALLOWLIST: ("+ ALLOWLIST",
+                "The reviewer, plus a network filter with a fixed list. The list has exactly one "
                 "entry: allowed-site. Any request to allowed-site passes, from any process, "
                 "at any time."),
-    TIMED_PERMIT: ("TIMED PERMIT",
-                   "Reviewer, plus the gate. Each YES creates a permit for that method to that "
+    TIMED_PERMIT: ("+ TIMED PERMIT",
+                   "The reviewer, plus the gate. Each YES creates a permit for that method to that "
                    f"site, valid for {TTL:g} second. A request passes only if it presents it."),
-    ACTION_PERMIT: ("ACTION PERMIT",
-                    "Same as TIMED PERMIT, and the harness cancels the permit the moment the "
+    ACTION_PERMIT: ("+ ACTION PERMIT",
+                    "Same as + TIMED PERMIT, and the harness cancels the permit the moment the "
                     "action ends. This is the proposal."),
 }
 

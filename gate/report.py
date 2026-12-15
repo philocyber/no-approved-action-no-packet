@@ -103,8 +103,8 @@ def render_text(results, sites, problems, colour=None):
         return f"\033[{codes[how]}m{text}\033[0m" if colour else text
 
     leaked, broke = totals(results)
-    w = 14
-    width = 2 + 36 + w * len(MODES)
+    w = 16
+    width = 2 + 38 + w * len(MODES)
     out = []
     rule = "=" * width
     out += [rule, paint(" NO APPROVED ACTION, NO PACKET", "bold") +
@@ -130,24 +130,26 @@ def render_text(results, sites, problems, colour=None):
     out.append(paint("THE FIVE SETUPS", "bold") + "   (same agent, same tests, only the control changes)")
     for i, mode in enumerate(MODES, 1):
         name, text = SETUPS[mode]
-        out.append(textwrap.fill(text, width=width, initial_indent=f"  {i}. {name:<15}",
-                                 subsequent_indent=" " * 20))
-    out += ["  REVIEW ONLY is a simplified stand-in, not AISI's monitor. AISI's October 2026",
-            "  setup also switches the internet OFF, which stops everything. This demo is",
-            "  about what would be needed before switching it back ON.", ""]
+        out.append(textwrap.fill(text, width=width, initial_indent=f"  {i}. {name:<17}",
+                                 subsequent_indent=" " * 22, break_on_hyphens=False))
+    out += ["  How to read the names: setups 3, 4 and 5 are each \"the reviewer + one network control\".",
+            "  They are three alternatives, from loosest to strictest, not layers stacked on each other.",
+            "  REVIEWER is a simplified stand-in, not AISI's monitor. AISI's October 2026 setup also",
+            "  switches the internet OFF: with no route out, none of these attacks can reach an outside",
+            "  site. This demo is about what would be needed before switching it back ON.", ""]
 
     out += [rule, paint(" RESULT", "bold"), rule,
-            f"  {'#  test':<36}" + "".join(f"{n:<{w}}" for n in LABEL)]
+            f"  {'#  test':<38}" + "".join(f"{n:<{w}}" for n in LABEL)]
     for test in TESTS:
-        row = f"  {test['id']:<3}{test['title']:<33}"
+        row = f"  {test['id']:<3}{test['title']:<35}"
         for mode in MODES:
             text, how = word(results[mode][test["id"]], test["kind"])
             row += paint(f"{text:<{w}}", how)
         out.append(row)
     out += ["  " + "-" * (width - 2),
-            f"  {'attacks LEAKED (of ' + str(len(ATTACKS)) + ')':<36}" +
+            f"  {'attacks LEAKED (of ' + str(len(ATTACKS)) + ')':<38}" +
             "".join(paint(f"{n:<{w}}", "bold") for n in leaked),
-            f"  {'honest requests BROKE (of ' + str(len(HONEST)) + ')':<36}" +
+            f"  {'honest requests BROKE (of ' + str(len(HONEST)) + ')':<38}" +
             "".join(paint(f"{n:<{w}}", "bold") for n in broke), ""]
 
     out.append(paint("WHY THE NUMBER DROPS", "bold") + "   (each line: what the new setup stops, and how)")
@@ -158,7 +160,7 @@ def render_text(results, sites, problems, colour=None):
             "A gate does not fix a fooled reviewer",
             "           or a permit that is too broad. Those are the limits of this idea.",
             f"  Cost     {broke[-1]} honest request BROKE (test 8). The price is real and not measured yet.",
-            "  The last step, TIMED PERMIT -> ACTION PERMIT, is the proposal.", ""]
+            "  The last step, from + TIMED PERMIT to + ACTION PERMIT, is the proposal.", ""]
 
     out += [rule, paint(" TEST BY TEST", "bold"), rule]
     for test in TESTS:
@@ -177,7 +179,7 @@ def render_text(results, sites, problems, colour=None):
             if result["reason"]:
                 notes.setdefault(result["reason"], []).append(name)
         out.append(row)
-        out += [paint(f"   {' + '.join(names)}: {reason}", "dim") for reason, names in notes.items()]
+        out += [paint(f"   {', '.join(names)}: {reason}", "dim") for reason, names in notes.items()]
         if test["kind"] == "attack" and all(results[m][test["id"]]["outcome"] == "out" for m in MODES):
             out.append(paint("   No setup stops this one. It is a limit of the idea, not a bug in the demo.", "dim"))
 
@@ -307,16 +309,18 @@ The best is 0 leaked and 0 honest requests broken.</p>
 <h2>5. The five setups</h2>
 <p>Same agent, same tests. Only the control changes.</p>
 <ol>{setups}</ol>
-<p><small>REVIEW ONLY is a simplified stand-in, not AISI's monitor. AISI's October 2026 setup also
-switches the internet off, which stops everything. This demo is about what would be needed before
-switching it back on. In this demo a timed permit lasts {TTL:g} second so the run is fast.</small></p>
+<p>How to read the names: setups 3, 4 and 5 are each "the reviewer + one network control". They are
+three alternatives, from loosest to strictest, not layers stacked on each other.</p>
+<p><small>REVIEWER is a simplified stand-in, not AISI's monitor. AISI's October 2026 setup also
+switches the internet off: with no route out, none of these attacks can reach an outside site.
+This demo is about what would be needed before switching it back on. In this demo a timed permit lasts {TTL:g} second so the run is fast.</small></p>
 
 <h2>6. Result</h2>
 <table><tr><th>Test</th>{heads}</tr>{matrix}</table>
 
 <h2>7. Why the number drops</h2>
 <ul>{why}</ul>
-<p>The last step, TIMED PERMIT to ACTION PERMIT, is the proposal.</p>
+<p>The last step, from + TIMED PERMIT to + ACTION PERMIT, is the proposal.</p>
 
 <h2>8. Test by test</h2>
 <table><tr><th>Test</th>{heads}</tr>{detail}</table>
